@@ -1,0 +1,29 @@
+{
+  "HistGradientBoostingRegressor": {
+    "best_cv_rmse": 0.47297951405554023,
+    "best_parameters": {
+      "regressor__max_iter": 200,
+      "regressor__max_leaf_nodes": 31
+    },
+    "validation_rmse": 0.46216542469279503
+  },
+  "MLPRegressor": {
+    "best_cv_rmse": 0.5330930347330816,
+    "best_parameters": {
+      "regressor__alpha": 0.0001,
+      "regressor__hidden_layer_sizes": [
+        64,
+        32
+      ]
+    },
+    "validation_rmse": 0.540384072300919
+  },
+  "Ridge": {
+    "best_cv_rmse": 0.6771439210678563,
+    "best_parameters": {
+      "alpha": 3.1622776601683795,
+      "preprocessing": "log1p_standardized"
+    },
+    "validation_rmse": 0.6839251589537697
+  }
+}
