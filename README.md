@@ -1,10 +1,11 @@
-# Predicting California Housing Prices
+# Comparing Regression Models for California Housing Prices
 
 This project explores census-derived California district data and compares
-Ridge Regression, an early-stopped multilayer perceptron, and
-HistGradientBoosting for predicting median house values. Preprocessing and
-hyperparameter tuning are fit using training data only; the validation set
-selects model configurations, and the test set is reserved for final evaluation.
+two course-covered regression models, Ridge Regression and an early-stopped
+multilayer perceptron (`MLPRegressor`), for predicting median house values.
+Preprocessing and hyperparameter tuning are fit using training data only; the
+validation set selects model configurations, and the test set is reserved for
+final evaluation.
 
 ## Dataset
 
@@ -31,19 +32,18 @@ walkthrough notebook is [notebooks/california_housing_analysis.ipynb](notebooks/
 
 ## Results
 
-The final held-out results are copied from
+The final held-out results for Ridge and MLPRegressor are copied from
 [outputs/tables/model_comparison.md](outputs/tables/model_comparison.md).
 Values are in dataset target units; `MedHouseVal` is measured in $100,000s.
 
 | Model | Validation RMSE | Test RMSE | Test MAE | Test R^2 | Uncapped Test RMSE | Capped Test RMSE | Training Time (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ridge | 0.6839 | 0.6609 | 0.4805 | 0.6697 | 0.5899 | 1.5161 | 0.0021 |
-| MLPRegressor | 0.5404 | 0.5049 | 0.3476 | 0.8072 | 0.4663 | 1.0202 | 1.7593 |
-| HistGradientBoostingRegressor | 0.4622 | 0.4348 | 0.2953 | 0.8571 | 0.4029 | 0.8649 | 4.3305 |
+| Ridge | 0.6839 | 0.6609 | 0.4805 | 0.6697 | 0.5899 | 1.5161 | 0.0024 |
+| MLPRegressor | 0.5404 | 0.5049 | 0.3476 | 0.8072 | 0.4663 | 1.0202 | 1.7610 |
 
-HistGradientBoosting achieved the lowest validation and test errors
-(test RMSE 0.4348, or about $43,480 in target units) and the highest test
-R² (0.8571). All models have higher error on capped targets (`MedHouseVal >=
+MLPRegressor achieved the lowest validation and test errors
+(test RMSE 0.5049, or about $50,490 in target units) and the highest test
+R² (0.8072). Both models have higher error on capped targets (`MedHouseVal >=
 5.0`); the capped test subset is small and target values are censored at the
 dataset ceiling. In the Ridge ablation, log1p transforms improved validation
 RMSE from 0.7354 to 0.6839. Median income had the strongest linear association

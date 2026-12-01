@@ -1,7 +1,5 @@
 """Leakage-free preprocessing utilities for California Housing models."""
 
-from typing import Literal
-
 import numpy as np
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
@@ -39,13 +37,3 @@ def build_linear_preprocessor() -> Pipeline:
 def build_raw_linear_preprocessor() -> StandardScaler:
     """Standardize all raw features without applying log transforms."""
     return StandardScaler()
-
-
-def build_tree_preprocessor() -> Literal["passthrough"]:
-    """Return inputs unchanged for tree-based ensembles.
-
-    Tree splits depend on feature ordering and thresholds rather than feature
-    magnitudes, so scaling is unnecessary. Monotonic log transforms also
-    preserve ordering and generally add no value for tree-based models.
-    """
-    return "passthrough"

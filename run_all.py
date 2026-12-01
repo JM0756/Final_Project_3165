@@ -1,4 +1,4 @@
-"""Run the California Housing audit, EDA, and model evaluation pipeline."""
+"""Run the California Housing audit, EDA, and Ridge/MLPRegressor comparison."""
 
 import json
 from pathlib import Path
@@ -19,7 +19,7 @@ def main() -> None:
     print("\n=== Model training and evaluation ===")
     comparison, _ = run_models()
 
-    print("\n=== Final model comparison ===")
+    print("\n=== Final Ridge and MLPRegressor comparison ===")
     print(
         comparison.to_string(
             index=False,

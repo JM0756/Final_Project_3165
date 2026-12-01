@@ -13,7 +13,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -25,7 +24,6 @@ from src.data_loader import load_splits
 from src.preprocessing import (
     build_linear_preprocessor,
     build_raw_linear_preprocessor,
-    build_tree_preprocessor,
 )
 
 
@@ -185,7 +183,7 @@ def _save_predicted_vs_actual_figure(
     results: dict[str, dict[str, Any]],
     y_tst: pd.Series,
 ) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(16, 5), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5), sharex=True, sharey=True)
     bounds = (0, max(5.2, float(y_tst.max()) + 0.1))
     for ax, name in zip(axes, results):
         predictions = results[name]["test_predictions"]
@@ -276,7 +274,7 @@ def _save_learning_curves(
     X_trn: pd.DataFrame,
     y_trn: pd.Series,
 ) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(16, 5), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5), sharey=True)
     sizes = np.linspace(0.2, 1.0, 5)
     cv = KFold(n_splits=3, shuffle=True, random_state=42)
     for ax, (name, result) in zip(axes, results.items()):
@@ -441,8 +439,8 @@ def _write_comparison_markdown(comparison: pd.DataFrame) -> None:
     lines = [
         "# Model Comparison",
         "",
-        "Validation and held-out test performance for the selected Ridge, MLP, "
-        "and HistGradientBoosting models. Hyperparameter selection used only "
+        "Validation and held-out test performance for the selected Ridge and "
+        "MLPRegressor models. Hyperparameter selection used only "
         "training folds; the validation set selected the reported Ridge "
         "preprocessing variant and diagnostic best model.",
         "",
@@ -462,7 +460,7 @@ def _write_comparison_markdown(comparison: pd.DataFrame) -> None:
 
 
 def run_models() -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Tune all model families, evaluate their holdouts, and save diagnostics."""
+    """Tune Ridge and MLPRegressor, evaluate their holdouts, and save diagnostics."""
     total_start = perf_counter()
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -499,35 +497,9 @@ def run_models() -> tuple[pd.DataFrame, dict[str, Any]]:
         y_vld,
         cv,
     )
-    tree_pipeline = Pipeline(
-        [
-            ("preprocessor", build_tree_preprocessor()),
-            (
-                "regressor",
-                HistGradientBoostingRegressor(
-                    random_state=42,
-                    early_stopping=True,
-                ),
-            ),
-        ]
-    )
-    tree_result = _tune_and_fit(
-        "HistGradientBoostingRegressor",
-        tree_pipeline,
-        {
-            "regressor__max_iter": [100, 200],
-            "regressor__max_leaf_nodes": [15, 31],
-        },
-        X_trn,
-        y_trn,
-        X_vld,
-        y_vld,
-        cv,
-    )
     results = {
         "Ridge": ridge_result,
         "MLPRegressor": mlp_result,
-        "HistGradientBoostingRegressor": tree_result,
     }
 
     comparison_rows = []
